@@ -1,0 +1,245 @@
+[gd_scene format=3 uid="uid://ysddnbym75i4"]
+
+[ext_resource type="Script" uid="uid://bdrxabna58j44" path="res://scripts/player_controller.gd" id="1_player"]
+[ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://suadswhvxpnb" path="res://scripts/npc_interactable.gd" id="3_npc"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="4_dialogue_box"]
+[ext_resource type="PackedScene" path="res://scenes/quest_villager.tscn" id="6_272bh"]
+[ext_resource type="Resource" uid="uid://bip5p85kspccn" path="res://dialogue/villagers/tomo.tres" id="6_tomo"]
+[ext_resource type="PackedScene" path="res://scenes/item_pickup.tscn" id="7_5vw27"]
+[ext_resource type="PackedScene" path="res://scenes/bond_villager.tscn" id="8_dg77c"]
+[ext_resource type="PackedScene" path="res://scenes/encounter_slime.tscn" id="8_efxa6"]
+[ext_resource type="PackedScene" path="res://ui/collection_hud.tscn" id="9_kek77"]
+[ext_resource type="PackedScene" path="res://scenes/blacksmith.tscn" id="9_ycdy4"]
+[ext_resource type="PackedScene" path="res://scenes/bounty_board.tscn" id="10_vivmo"]
+[ext_resource type="Script" uid="uid://cos57hre8oe0s" path="res://scripts/world_spawn.gd" id="11_dg77c"]
+[ext_resource type="Script" uid="uid://dop465ebic34f" path="res://scripts/wilds_spawner.gd" id="14_2cqfq"]
+[ext_resource type="PackedScene" path="res://ui/bounty_hud.tscn" id="15_yaehf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
+size = Vector2(220, 120)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tree"]
+radius = 18.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player"]
+radius = 9.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_talk"]
+radius = 46.0
+
+[node name="World" type="Node2D" unique_id=654425255]
+
+[node name="Ground" type="Polygon2D" parent="." unique_id=1573838750]
+position = Vector2(-5, 0)
+color = Color(0.43, 0.69, 0.4, 1)
+polygon = PackedVector2Array(-900, -700, 1600, -700, 1600, 900, -900, 900)
+
+[node name="Path" type="Polygon2D" parent="." unique_id=716703273]
+color = Color(0.83, 0.75, 0.56, 1)
+polygon = PackedVector2Array(-70, -600, 70, -600, 70, 600, -70, 600)
+
+[node name="CrossPath" type="Polygon2D" parent="." unique_id=516128386]
+color = Color(0.83, 0.75, 0.56, 1)
+polygon = PackedVector2Array(-900, -50, 1600, -50, 1600, 50, -900, 50)
+
+[node name="Village" type="Node2D" parent="." unique_id=1944185480]
+y_sort_enabled = true
+
+[node name="House1" type="StaticBody2D" parent="Village" unique_id=1052735909]
+position = Vector2(-380, -140)
+
+[node name="Wall" type="Polygon2D" parent="Village/House1" unique_id=280261550]
+color = Color(0.95, 0.91, 0.83, 1)
+polygon = PackedVector2Array(-110, -90, 110, -90, 110, 30, -110, 30)
+
+[node name="Roof" type="Polygon2D" parent="Village/House1" unique_id=8699757]
+color = Color(0.72, 0.32, 0.28, 1)
+polygon = PackedVector2Array(-130, -90, 0, -165, 130, -90)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/House1" unique_id=100936019]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="House2" type="StaticBody2D" parent="Village" unique_id=2136630970]
+position = Vector2(380, -120)
+
+[node name="Wall" type="Polygon2D" parent="Village/House2" unique_id=311468253]
+color = Color(0.93, 0.87, 0.78, 1)
+polygon = PackedVector2Array(-110, -90, 110, -90, 110, 30, -110, 30)
+
+[node name="Roof" type="Polygon2D" parent="Village/House2" unique_id=1734005843]
+color = Color(0.35, 0.45, 0.72, 1)
+polygon = PackedVector2Array(-130, -90, 0, -165, 130, -90)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/House2" unique_id=298123282]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_house")
+
+[node name="Tree1" type="StaticBody2D" parent="Village" unique_id=696101564]
+position = Vector2(-520, 300)
+
+[node name="Canopy" type="Polygon2D" parent="Village/Tree1" unique_id=548015795]
+color = Color(0.16, 0.44, 0.24, 1)
+polygon = PackedVector2Array(0, -73, 20, -65, 28, -45, 20, -25, 0, -17, -20, -25, -28, -45, -20, -65)
+
+[node name="Trunk" type="Polygon2D" parent="Village/Tree1" unique_id=1254409667]
+color = Color(0.38, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-5, -20, 5, -20, 5, 0, -5, 0)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/Tree1" unique_id=2076120761]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree2" type="StaticBody2D" parent="Village" unique_id=1777565531]
+position = Vector2(-280, 330)
+
+[node name="Canopy" type="Polygon2D" parent="Village/Tree2" unique_id=268492777]
+color = Color(0.19, 0.5, 0.27, 1)
+polygon = PackedVector2Array(0, -73, 20, -65, 28, -45, 20, -25, 0, -17, -20, -25, -28, -45, -20, -65)
+
+[node name="Trunk" type="Polygon2D" parent="Village/Tree2" unique_id=619063716]
+color = Color(0.38, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-5, -20, 5, -20, 5, 0, -5, 0)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/Tree2" unique_id=96247255]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree3" type="StaticBody2D" parent="Village" unique_id=909030070]
+position = Vector2(300, 320)
+
+[node name="Canopy" type="Polygon2D" parent="Village/Tree3" unique_id=936667193]
+color = Color(0.16, 0.44, 0.24, 1)
+polygon = PackedVector2Array(0, -73, 20, -65, 28, -45, 20, -25, 0, -17, -20, -25, -28, -45, -20, -65)
+
+[node name="Trunk" type="Polygon2D" parent="Village/Tree3" unique_id=339429363]
+color = Color(0.38, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-5, -20, 5, -20, 5, 0, -5, 0)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/Tree3" unique_id=1016251670]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree4" type="StaticBody2D" parent="Village" unique_id=570814637]
+position = Vector2(560, 180)
+
+[node name="Canopy" type="Polygon2D" parent="Village/Tree4" unique_id=1346182407]
+color = Color(0.19, 0.5, 0.27, 1)
+polygon = PackedVector2Array(0, -73, 20, -65, 28, -45, 20, -25, 0, -17, -20, -25, -28, -45, -20, -65)
+
+[node name="Trunk" type="Polygon2D" parent="Village/Tree4" unique_id=1117141230]
+color = Color(0.38, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-5, -20, 5, -20, 5, 0, -5, 0)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/Tree4" unique_id=1684535441]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree5" type="StaticBody2D" parent="Village" unique_id=214270143]
+position = Vector2(150, -420)
+
+[node name="Canopy" type="Polygon2D" parent="Village/Tree5" unique_id=1252637556]
+color = Color(0.16, 0.44, 0.24, 1)
+polygon = PackedVector2Array(0, -73, 20, -65, 28, -45, 20, -25, 0, -17, -20, -25, -28, -45, -20, -65)
+
+[node name="Trunk" type="Polygon2D" parent="Village/Tree5" unique_id=1454039869]
+color = Color(0.38, 0.26, 0.15, 1)
+polygon = PackedVector2Array(-5, -20, 5, -20, 5, 0, -5, 0)
+
+[node name="Collision" type="CollisionShape2D" parent="Village/Tree5" unique_id=1917543650]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Player" type="CharacterBody2D" parent="Village" unique_id=621606149]
+position = Vector2(0, 120)
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape2D" parent="Village/Player" unique_id=1433341110]
+shape = SubResource("CircleShape2D_player")
+
+[node name="Camera" type="Camera2D" parent="Village/Player" unique_id=258447470]
+zoom = Vector2(3, 3)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Village/Player" unique_id=2116818065]
+scale = Vector2(0.075, 0.075)
+sprite_frames = ExtResource("2_0xm2m")
+animation = &"idle_down"
+offset = Vector2(0, -24)
+
+[node name="VillagerTomo" type="CharacterBody2D" parent="Village" unique_id=1108259858]
+position = Vector2(210, 60)
+script = ExtResource("3_npc")
+speaker_id = &"tomo"
+dialogue = ExtResource("6_tomo")
+start_facing = "left"
+
+[node name="Collision" type="CollisionShape2D" parent="Village/VillagerTomo" unique_id=1657225614]
+shape = SubResource("CircleShape2D_player")
+
+[node name="InteractionArea" type="Area2D" parent="Village/VillagerTomo" unique_id=316688045]
+
+[node name="Collision" type="CollisionShape2D" parent="Village/VillagerTomo/InteractionArea" unique_id=1900995019]
+shape = SubResource("CircleShape2D_talk")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Village/VillagerTomo" unique_id=173506778]
+modulate = Color(0.82, 0.9, 1, 1)
+scale = Vector2(0.075, 0.075)
+sprite_frames = ExtResource("2_0xm2m")
+animation = &"idle_left"
+offset = Vector2(0, -24)
+
+[node name="VillagerElder" parent="Village" unique_id=252511022 instance=ExtResource("6_272bh")]
+position = Vector2(-40, -250)
+
+[node name="Moonpetal1" parent="Village" unique_id=607718342 instance=ExtResource("7_5vw27")]
+position = Vector2(-420, 380)
+item_id = "moonpetal"
+
+[node name="Moonpetal2" parent="Village" unique_id=1875073434 instance=ExtResource("7_5vw27")]
+position = Vector2(430, 330)
+item_id = "moonpetal"
+
+[node name="Moonpetal3" parent="Village" unique_id=286186518 instance=ExtResource("7_5vw27")]
+position = Vector2(300, -330)
+item_id = "moonpetal"
+
+[node name="EncounterSlime" parent="Village" unique_id=669837043 instance=ExtResource("8_efxa6")]
+position = Vector2(-560, 60)
+
+[node name="VillagerMira" parent="Village" unique_id=1865096261 instance=ExtResource("8_dg77c")]
+position = Vector2(-190, 170)
+
+[node name="Blacksmith" parent="Village" unique_id=659195274 instance=ExtResource("9_ycdy4")]
+position = Vector2(-300, 40)
+
+[node name="Slime2" parent="Village" unique_id=461596655 instance=ExtResource("8_efxa6")]
+position = Vector2(520, -60)
+
+[node name="Slime3" parent="Village" unique_id=1463555323 instance=ExtResource("8_efxa6")]
+position = Vector2(-120, 470)
+
+[node name="Slime4" parent="Village" unique_id=807617530 instance=ExtResource("8_efxa6")]
+position = Vector2(620, 460)
+
+[node name="Wilds" type="Node2D" parent="Village" unique_id=782809859]
+y_sort_enabled = true
+
+[node name="BountyBoard" parent="Village" unique_id=258183463 instance=ExtResource("10_vivmo")]
+position = Vector2(150, 150)
+
+[node name="DialogueBox" parent="." unique_id=995510489 instance=ExtResource("4_dialogue_box")]
+
+[node name="CollectionHUD" parent="." unique_id=1733057642 instance=ExtResource("9_kek77")]
+
+[node name="WorldSpawn" type="Node2D" parent="." unique_id=1858456671]
+script = ExtResource("11_dg77c")
+
+[node name="WildsSpawner" type="Node2D" parent="." unique_id=1932038451]
+position = Vector2(1150, 250)
+script = ExtResource("14_2cqfq")
+enemy_scene = ExtResource("8_efxa6")
+radius = 280.0
+
+[node name="BountyHUD" parent="." unique_id=1963336394 instance=ExtResource("15_yaehf")]

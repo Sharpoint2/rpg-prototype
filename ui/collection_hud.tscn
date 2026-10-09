@@ -1,0 +1,49 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/collection_hud.gd" id="1_hud"]
+
+[node name="CollectionHUD" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 96.0
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
+theme_override_constants/separation = 4
+
+[node name="CountLabel" type="Label" parent="Root/Panel/Margin/VBox"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+text = "Moonpetals  0 / 3"
+
+[node name="StatsLabel" type="Label" parent="Root/Panel/Margin/VBox"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 16
+text = "Kael  Lv.1  ATK 12"
+
+[node name="ResultLabel" type="Label" parent="Root"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 112.0
+offset_right = 560.0
+offset_bottom = 148.0
+theme_override_font_sizes/font_size = 22
+text = ""

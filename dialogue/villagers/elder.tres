@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://dialogue/dialogue_resource.gd" id="1_res"]
+[ext_resource type="Script" path="res://dialogue/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="line_start"]
+script = ExtResource("2_line")
+id = &"start"
+speaker = &"elder"
+text = "Ah. A new face. The bells above the square have been ringing for three days, you know."
+portrait_mood = &"neutral"
+next_id = &"line_2"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+id = &"line_2"
+speaker = &"elder"
+text = "Ring twice back at them, and the village will remember your name. It is a small thing, but so are we."
+
+[resource]
+script = ExtResource("1_res")
+dialogue_id = &"elder_greeting"
+start_id = &"start"
+lines = Array[DialogueLine]([SubResource("line_start"), SubResource("line_2")])

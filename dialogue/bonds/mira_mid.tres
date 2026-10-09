@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DialogueResource" format=3 uid="uid://d0w1nxsu6tfmm"]
+
+[ext_resource type="Script" uid="uid://das3i3llq8vpj" path="res://dialogue/dialogue_resource.gd" id="1_res"]
+[ext_resource type="Script" uid="uid://dep6osn30tkk" path="res://dialogue/dialogue_choice.gd" id="2_cxf2h"]
+[ext_resource type="Script" uid="uid://cub5343d31nx0" path="res://dialogue/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="line_start"]
+script = ExtResource("2_line")
+id = &"start"
+speaker = &"mira"
+text = "Back again? You have the look of someone who has been poking at that slime in the west meadow."
+next_id = &"line_2"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+id = &"line_2"
+speaker = &"mira"
+text = "Sit down. I will pour you something warm - heroes should not run on cold bread alone."
+
+[resource]
+script = ExtResource("1_res")
+dialogue_id = &"mira_bond_2"
+start_id = &"start"
+lines = Array[ExtResource("2_line")]([SubResource("line_start"), SubResource("line_2")])

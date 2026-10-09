@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://dialogue/speaker_database.gd" id="1_db"]
+[ext_resource type="Resource" path="res://dialogue/speakers/mira.tres" id="2_mira"]
+[ext_resource type="Resource" path="res://dialogue/speakers/tomo.tres" id="3_tomo"]
+[ext_resource type="Resource" path="res://dialogue/speakers/elder.tres" id="4_elder"]
+[ext_resource type="Resource" path="res://dialogue/speakers/smith.tres" id="5_smith"]
+[ext_resource type="Resource" path="res://dialogue/speakers/board.tres" id="6_board"]
+
+[resource]
+script = ExtResource("1_db")
+speakers = Array[SpeakerData]([ExtResource("2_mira"), ExtResource("3_tomo"), ExtResource("4_elder"), ExtResource("5_smith"), ExtResource("6_board")])

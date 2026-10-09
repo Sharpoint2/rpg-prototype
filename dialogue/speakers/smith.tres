@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://dialogue/speaker_data.gd" id="1_sd"]
+
+[resource]
+script = ExtResource("1_sd")
+id = &"smith"
+display_name = "Brann the Smith"
+name_color = Color(1, 0.72, 0.5, 1)

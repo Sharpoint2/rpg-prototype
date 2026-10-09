@@ -1,0 +1,36 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/quest_npc.gd" id="1_npc"]
+[ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_frames"]
+[ext_resource type="Resource" path="res://dialogue/quests/elder_ask.tres" id="3_ask"]
+[ext_resource type="Resource" path="res://dialogue/quests/elder_thanks.tres" id="4_thanks"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 9.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_talk"]
+radius = 46.0
+
+[node name="QuestVillager" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_npc")
+speaker_id = &"elder"
+ask_dialogue = ExtResource("3_ask")
+thanks_dialogue = ExtResource("4_thanks")
+required_item = &"moonpetal"
+required_amount = 3
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+
+[node name="Collision" type="CollisionShape2D" parent="InteractionArea"]
+shape = SubResource("CircleShape2D_talk")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+modulate = Color(1, 0.95, 0.75, 1)
+scale = Vector2(0.075, 0.075)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+offset = Vector2(0, -24)

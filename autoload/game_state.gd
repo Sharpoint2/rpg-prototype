@@ -1,0 +1,263 @@
+extends Node
+
+# Autoload: GameState.
+#
+# The one small home for what the player has done -- collected items and story
+# flags. Quests and dialogue read and write it here rather than stuffing state
+# into Resources (shared, cached assets) or node metadata, so a single place
+# owns progression and a single signal stream feeds the HUD.
+#
+# `items` and `flags` are deliberately plain Dictionaries of primitives: that is
+# what makes persisting them to a save file a one-liner later.
+
+## A pickup was collected. `count` is the new total for that item.
+signal item_collected(item_id: StringName, count: int)
+## A story flag flipped.
+signal flag_changed(flag: StringName, value: bool)
+
+## Item id -> how many the player is carrying.
+var items: Dictionary = {}
+## Story flag id -> bool.
+var flags: Dictionary = {}
+
+func collect_item(item_id: StringName, amount: int = 1) -> int:
+	if item_id == &"" or amount <= 0:
+		return item_count(item_id)
+	var count: int = item_count(item_id) + amount
+	items[item_id] = count
+	item_collected.emit(item_id, count)
+	return count
+
+func item_count(item_id: StringName) -> int:
+	return int(items.get(item_id, 0))
+
+func has_item(item_id: StringName, amount: int = 1) -> bool:
+	return item_count(item_id) >= amount
+
+## Take items away, e.g. paying a smith. Returns false and changes nothing if
+## the player is short, so a caller never has to check twice.
+func spend_item(item_id: StringName, amount: int = 1) -> bool:
+	if amount <= 0 or item_count(item_id) < amount:
+		return false
+	items[item_id] = item_count(item_id) - amount
+	item_collected.emit(item_id, items[item_id])
+	return true
+
+func set_flag(flag: StringName, value: bool = true) -> void:
+	if bool(flags.get(flag, false)) == value:
+		return
+	flags[flag] = value
+	flag_changed.emit(flag, value)
+
+func get_flag(flag: StringName) -> bool:
+	return bool(flags.get(flag, false))
+
+# --- Hero stats ---------------------------------------------------------------
+# The hero's persistent numbers. The battle scene reads these on entry and
+# writes them back on exit, so levels and health survive between fights.
+
+signal hero_changed()
+## A battle ended. `victory` is the outcome; the overworld reads the detail
+## from consume_battle_outcome() when it resumes.
+signal battle_finished(victory: bool)
+
+var hero_name: String = "Kael"
+var level: int = 1
+var xp: int = 0
+var xp_to_next: int = 24
+var max_hp: int = 60
+var hp: int = 60
+var attack: int = 12
+var defense: int = 5
+var speed: int = 9
+
+func gain_xp(amount: int) -> void:
+	if amount <= 0:
+		return
+	xp += amount
+	while xp >= xp_to_next:
+		xp -= xp_to_next
+		level += 1
+		max_hp += 12
+		attack += 2
+		defense += 1
+		speed += 1
+		xp_to_next = int(round(xp_to_next * 1.4))
+		hp = max_hp
+	hero_changed.emit()
+
+func revive_after_defeat() -> void:
+	hp = max_hp
+	hero_changed.emit()
+
+# --- Equipment ----------------------------------------------------------------
+# Forge upgrades, paid for with collected moonpetals. Each raises attack for
+# good, and the battle scene reads the new value on the next fight -- so the
+# upgrade is something the player feels, not just a number on a screen.
+#
+# The forge is deliberately capped. It is a petal sink and the Elder's quest also
+# needs petals, so an uncapped sink could spend the last three in the world and
+# leave the quest impossible to finish. Capped, the most that can ever be spent
+# here is FORGE_MAX_LEVEL * FORGE_COST, which is always fewer than the petals the
+# world pickups and the slime drops together provide.
+
+signal equipment_changed()
+
+const FORGE_COST: int = 3
+const FORGE_ATTACK: int = 4
+const FORGE_CURRENCY: StringName = &"moonpetal"
+const FORGE_MAX_LEVEL: int = 3
+
+var weapon_level: int = 0
+
+func is_forge_maxed() -> bool:
+	return weapon_level >= FORGE_MAX_LEVEL
+
+func can_forge() -> bool:
+	return not is_forge_maxed() and has_item(FORGE_CURRENCY, FORGE_COST)
+
+func forge_weapon() -> bool:
+	if not can_forge():
+		return false
+	if not spend_item(FORGE_CURRENCY, FORGE_COST):
+		return false
+	weapon_level += 1
+	attack += FORGE_ATTACK
+	equipment_changed.emit()
+	hero_changed.emit()
+	return true
+
+# --- Bonds --------------------------------------------------------------------
+# How many times the player has talked to each character. A character swaps in a
+# warmer line as the count crosses a threshold, so relationships visibly deepen
+# from the conversation itself rather than from a menu.
+
+signal bond_changed(speaker_id: StringName, talks: int)
+
+var bonds: Dictionary = {}
+
+func get_bond(speaker_id: StringName) -> int:
+	return int(bonds.get(speaker_id, 0))
+
+func increase_bond(speaker_id: StringName) -> int:
+	var talks: int = get_bond(speaker_id) + 1
+	bonds[speaker_id] = talks
+	bond_changed.emit(speaker_id, talks)
+	return talks
+
+# --- Encounters ---------------------------------------------------------------
+# The overworld writes the pending encounter here and switches to the battle
+# scene; the battle scene reads it back. An encounter is marked defeated only
+# once it is actually beaten, so fleeing or losing leaves the enemy standing in
+# the world to be tried again.
+
+var pending_encounter: StringName = &""
+var pending_enemy_name: String = ""
+## Full generated stats for a procedural encounter, rolled by ProcGen. Empty for
+## a hand-placed enemy, which uses the battle scene's own archetype table.
+var pending_enemy_data: Dictionary = {}
+## True for a hand-placed enemy that stays gone once beaten; false for a
+## procedurally spawned one, which the wilds is free to replace.
+var pending_persistent: bool = true
+## Where the player stood when the current battle began. The overworld reads
+## this on load to put them back, instead of at the scene's spawn point.
+var overworld_position: Vector2 = Vector2.ZERO
+var pending_enemy_pos: Vector2 = Vector2.ZERO
+## Encounters already beaten. A defeated enemy is removed from the world.
+var defeated_encounters: Array[StringName] = []
+
+func begin_encounter(encounter_id: StringName, enemy_name: String, player_pos: Vector2, enemy_pos: Vector2, enemy_data: Dictionary = {}, persistent: bool = true) -> void:
+	pending_encounter = encounter_id
+	pending_enemy_name = enemy_name
+	pending_enemy_data = enemy_data
+	pending_persistent = persistent
+	overworld_position = player_pos
+	pending_enemy_pos = enemy_pos
+
+# --- Battle outcome -----------------------------------------------------------
+# The battle scene records the result and returns to the overworld, which is
+# rebuilt by the scene change -- so the overworld consumes the outcome once on
+# load and shows it, leaving one authoritative record of what just happened.
+
+var _battle_outcome: Dictionary = {}
+## True after a won fight, until the next one ends. Read by the battle HUD.
+var last_battle_victory: bool = false
+
+func finish_battle(victory: bool) -> void:
+	last_battle_victory = victory
+	_battle_outcome = {"victory": victory, "enemy": pending_enemy_name}
+	if victory:
+		# A beaten hand-placed encounter is spent for good. A procedural one is
+		# replaced by its spawner on the next overworld load, so recording it
+		# here would only grow the list forever.
+		if pending_persistent and pending_encounter != &"" and not defeated_encounters.has(pending_encounter):
+			defeated_encounters.append(pending_encounter)
+		# Count the kill toward the board's bounty, if it matches.
+		var species: StringName = pending_enemy_data.get("species", &"")
+		if species != &"":
+			record_kill(species)
+	pending_encounter = &""
+	pending_enemy_name = ""
+	pending_enemy_data = {}
+	pending_persistent = true
+	battle_finished.emit(victory)
+
+## Returns {victory: bool, enemy: String}, or an empty dictionary if no battle
+## has finished since the last time this was called.
+func consume_battle_outcome() -> Dictionary:
+	var outcome: Dictionary = _battle_outcome
+	_battle_outcome = {}
+	return outcome
+
+# --- Bounties -----------------------------------------------------------------
+# Procedurally generated kill-quests, offered by the village board. The bounty
+# itself is a plain dictionary rolled by ProcGen; the count lives here so the
+# board, the HUD and the battle result all read one number instead of each
+# keeping its own tally.
+
+signal bounty_changed()
+
+var active_bounty: Dictionary = {}
+var bounty_progress: int = 0
+
+func has_bounty() -> bool:
+	return not active_bounty.is_empty()
+
+func set_bounty(bounty: Dictionary) -> void:
+	active_bounty = bounty
+	bounty_progress = 0
+	bounty_changed.emit()
+
+func clear_bounty() -> void:
+	active_bounty = {}
+	bounty_progress = 0
+	bounty_changed.emit()
+
+func bounty_complete() -> bool:
+	return has_bounty() and bounty_progress >= int(active_bounty.get("count", 0))
+
+## Count one kill toward the active bounty. Returns true if it counted.
+func record_kill(species: StringName) -> bool:
+	if not has_bounty() or bounty_complete():
+		return false
+	var target: StringName = active_bounty.get("species", &"")
+	if target != species:
+		return false
+	bounty_progress += 1
+	bounty_changed.emit()
+	return true
+
+## Pay out a finished bounty and clear it. Returns the reward, or {} if the
+## bounty was not actually complete.
+func claim_bounty() -> Dictionary:
+	if not bounty_complete():
+		return {}
+	var reward: Dictionary = {
+		"xp": int(active_bounty.get("reward_xp", 0)),
+		"petals": int(active_bounty.get("reward_petals", 0)),
+	}
+	gain_xp(int(reward["xp"]))
+	if int(reward["petals"]) > 0:
+		collect_item(&"moonpetal", int(reward["petals"]))
+	clear_bounty()
+	return reward

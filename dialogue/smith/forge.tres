@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DialogueResource" format=3 uid="uid://c4lqtbbkelljs"]
+
+[ext_resource type="Script" uid="uid://das3i3llq8vpj" path="res://dialogue/dialogue_resource.gd" id="1_res"]
+[ext_resource type="Script" uid="uid://cub5343d31nx0" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" uid="uid://dep6osn30tkk" path="res://dialogue/dialogue_choice.gd" id="2_o0v4y"]
+
+[sub_resource type="Resource" id="line_start"]
+script = ExtResource("2_line")
+id = &"start"
+speaker = &"smith"
+text = "Moonpetals - good, good. Hold still. Do not flinch; the sparks are the polite part."
+next_id = &"line_2"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+id = &"line_2"
+speaker = &"smith"
+text = "There. Feel that weight? Four more points of bite, and no charge for the sparks."
+
+[resource]
+script = ExtResource("1_res")
+dialogue_id = &"smith_forge"
+start_id = &"start"
+lines = Array[ExtResource("2_line")]([SubResource("line_start"), SubResource("line_2")])

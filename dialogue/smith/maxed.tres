@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DialogueResource" format=3 uid="uid://bqpp8e48deyly"]
+
+[ext_resource type="Script" uid="uid://das3i3llq8vpj" path="res://dialogue/dialogue_resource.gd" id="1_res"]
+[ext_resource type="Script" uid="uid://cub5343d31nx0" path="res://dialogue/dialogue_line.gd" id="2_line"]
+[ext_resource type="Script" uid="uid://dep6osn30tkk" path="res://dialogue/dialogue_choice.gd" id="2_xph3g"]
+
+[sub_resource type="Resource" id="line_start"]
+script = ExtResource("2_line")
+id = &"start"
+speaker = &"smith"
+text = "That edge will hold a season or more. Temper it again and it would ring like a bell and cut like a spoon. Go on -- try it on something."
+
+[resource]
+script = ExtResource("1_res")
+dialogue_id = &"smith_maxed"
+start_id = &"start"
+lines = Array[ExtResource("2_line")]([SubResource("line_start")])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DialogueResource" format=3 uid="uid://ck75t22ca3sef"]
+
+[ext_resource type="Script" uid="uid://das3i3llq8vpj" path="res://dialogue/dialogue_resource.gd" id="1_res"]
+[ext_resource type="Script" uid="uid://dep6osn30tkk" path="res://dialogue/dialogue_choice.gd" id="2_gt8ia"]
+[ext_resource type="Script" uid="uid://cub5343d31nx0" path="res://dialogue/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="line_start"]
+script = ExtResource("2_line")
+id = &"start"
+speaker = &"mira"
+text = "Welcome, traveler! Turnips pulled this morning, bread warm since noon, and gossip that is only half true."
+
+[resource]
+script = ExtResource("1_res")
+dialogue_id = &"mira_bond_1"
+start_id = &"start"
+lines = Array[ExtResource("2_line")]([SubResource("line_start")])

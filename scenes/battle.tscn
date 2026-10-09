@@ -1,0 +1,71 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combatant.gd" id="1_combatant"]
+[ext_resource type="Script" path="res://scripts/battle_manager.gd" id="2_manager"]
+[ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="3_frames"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud.tscn" id="4_hud"]
+
+[node name="Battle" type="Node2D"]
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+color = Color(0.09, 0.13, 0.19, 1)
+polygon = PackedVector2Array(-2000, -2000, 2000, -2000, 2000, 2000, -2000, 2000)
+
+[node name="Ground" type="Polygon2D" parent="."]
+color = Color(0.2, 0.3, 0.24, 1)
+polygon = PackedVector2Array(-1400, 96, 1400, 96, 1400, 1400, -1400, 1400)
+
+[node name="Horizon" type="Polygon2D" parent="."]
+color = Color(0.13, 0.2, 0.26, 1)
+polygon = PackedVector2Array(-1400, -400, 1400, -400, 1400, 96, -1400, 96)
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="Hero" type="Node2D" parent="."]
+position = Vector2(-180, 10)
+script = ExtResource("1_combatant")
+display_name = "Kael"
+
+[node name="Shadow" type="Polygon2D" parent="Hero"]
+color = Color(0, 0, 0, 0.25)
+polygon = PackedVector2Array(-34, 46, 34, 46, 40, 54, -40, 54)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Hero"]
+scale = Vector2(0.16, 0.16)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle_down"
+offset = Vector2(0, -24)
+
+[node name="Enemy" type="Node2D" parent="."]
+position = Vector2(180, 0)
+script = ExtResource("1_combatant")
+display_name = "Meadow Slime"
+
+[node name="Shadow" type="Polygon2D" parent="Enemy"]
+color = Color(0, 0, 0, 0.25)
+polygon = PackedVector2Array(-40, 44, 40, 44, 48, 54, -48, 54)
+
+[node name="Blob" type="Polygon2D" parent="Enemy"]
+color = Color(0.42, 0.76, 0.4, 1)
+polygon = PackedVector2Array(0, -44, 30, -32, 44, -4, 40, 26, 18, 44, -18, 44, -40, 26, -44, -4, -30, -32)
+
+[node name="Sheen" type="Polygon2D" parent="Enemy"]
+color = Color(0.72, 0.93, 0.66, 0.7)
+polygon = PackedVector2Array(-16, -28, -2, -34, 10, -26, -4, -18)
+
+[node name="EyeLeft" type="Polygon2D" parent="Enemy"]
+position = Vector2(-15, -6)
+color = Color(0.08, 0.12, 0.1, 1)
+polygon = PackedVector2Array(0, -7, 6, 0, 0, 7, -6, 0)
+
+[node name="EyeRight" type="Polygon2D" parent="Enemy"]
+position = Vector2(15, -6)
+color = Color(0.08, 0.12, 0.1, 1)
+polygon = PackedVector2Array(0, -7, 6, 0, 0, 7, -6, 0)
+
+[node name="BattleManager" type="Node" parent="."]
+script = ExtResource("2_manager")
+hero_path = NodePath("../Hero")
+enemy_path = NodePath("../Enemy")
+
+[node name="BattleHUD" parent="." instance=ExtResource("4_hud")]

@@ -1,0 +1,89 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud.gd" id="1_hud"]
+
+[node name="BattleHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+focus_behavior_recursive = 2
+
+[node name="EnemyPanel" type="VBoxContainer" parent="Root"]
+offset_left = 380.0
+offset_top = 24.0
+offset_right = 772.0
+offset_bottom = 96.0
+theme_override_constants/separation = 6
+
+[node name="EnemyName" type="Label" parent="Root/EnemyPanel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "Enemy"
+
+[node name="EnemyBar" type="ProgressBar" parent="Root/EnemyPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+max_value = 30.0
+value = 30.0
+show_percentage = false
+
+[node name="Message" type="Label" parent="Root"]
+unique_name_in_owner = true
+offset_left = 120.0
+offset_top = 300.0
+offset_right = 1032.0
+offset_bottom = 344.0
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="HeroPanel" type="VBoxContainer" parent="Root"]
+offset_left = 60.0
+offset_top = 520.0
+offset_right = 480.0
+offset_bottom = 600.0
+theme_override_constants/separation = 6
+
+[node name="HeroName" type="Label" parent="Root/HeroPanel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+text = "Hero"
+
+[node name="HeroBar" type="ProgressBar" parent="Root/HeroPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+max_value = 60.0
+value = 60.0
+show_percentage = false
+
+[node name="ActionPanel" type="HBoxContainer" parent="Root"]
+unique_name_in_owner = true
+offset_left = 620.0
+offset_top = 520.0
+offset_right = 1092.0
+offset_bottom = 574.0
+theme_override_constants/separation = 12
+
+[node name="AttackButton" type="Button" parent="Root/ActionPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+focus_mode = 2
+text = "Attack"
+
+[node name="SkillButton" type="Button" parent="Root/ActionPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+focus_mode = 2
+text = "Moon Slash"
+
+[node name="FleeButton" type="Button" parent="Root/ActionPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+focus_mode = 2
+text = "Flee"

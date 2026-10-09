@@ -1,0 +1,37 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/bond_npc.gd" id="1_npc"]
+[ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_frames"]
+[ext_resource type="Resource" path="res://dialogue/bonds/mira_first.tres" id="3_first"]
+[ext_resource type="Resource" path="res://dialogue/bonds/mira_mid.tres" id="4_mid"]
+[ext_resource type="Resource" path="res://dialogue/bonds/mira_close.tres" id="5_close"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 9.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_talk"]
+radius = 46.0
+
+[node name="BondVillager" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_npc")
+speaker_id = &"mira"
+bond_id = &"mira"
+first_dialogue = ExtResource("3_first")
+mid_dialogue = ExtResource("4_mid")
+close_dialogue = ExtResource("5_close")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="InteractionArea" type="Area2D" parent="."]
+
+[node name="Collision" type="CollisionShape2D" parent="InteractionArea"]
+shape = SubResource("CircleShape2D_talk")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+modulate = Color(1, 0.85, 0.9, 1)
+scale = Vector2(0.075, 0.075)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+offset = Vector2(0, -24)

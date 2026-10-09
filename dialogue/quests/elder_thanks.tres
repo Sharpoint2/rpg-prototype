@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DialogueResource" format=3 uid="uid://spoc438ccanw"]
+
+[ext_resource type="Script" uid="uid://das3i3llq8vpj" path="res://dialogue/dialogue_resource.gd" id="1_res"]
+[ext_resource type="Script" uid="uid://dep6osn30tkk" path="res://dialogue/dialogue_choice.gd" id="1_sor0t"]
+[ext_resource type="Script" uid="uid://cub5343d31nx0" path="res://dialogue/dialogue_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="line_start"]
+script = ExtResource("2_line")
+id = &"start"
+speaker = &"elder"
+text = "All three, and not a petal bruised. The festival will remember you tonight, traveler."
+next_id = &"line_2"
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+id = &"line_2"
+speaker = &"elder"
+text = "Rest here as long as you like. A village that remembers your name is a village you can always return to."
+
+[resource]
+script = ExtResource("1_res")
+dialogue_id = &"elder_thanks"
+start_id = &"start"
+lines = Array[ExtResource("2_line")]([SubResource("line_start"), SubResource("line_2")])
