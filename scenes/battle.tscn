@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/combatant.gd" id="1_combatant"]
 [ext_resource type="Script" path="res://scripts/battle_manager.gd" id="2_manager"]
 [ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="3_frames"]
 [ext_resource type="PackedScene" path="res://ui/battle_hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/creature_view.gd" id="5_creature"]
 
 [node name="Battle" type="Node2D"]
 
@@ -45,23 +46,10 @@ display_name = "Meadow Slime"
 color = Color(0, 0, 0, 0.25)
 polygon = PackedVector2Array(-40, 44, 40, 44, 48, 54, -48, 54)
 
-[node name="Blob" type="Polygon2D" parent="Enemy"]
-color = Color(0.42, 0.76, 0.4, 1)
-polygon = PackedVector2Array(0, -44, 30, -32, 44, -4, 40, 26, 18, 44, -18, 44, -40, 26, -44, -4, -30, -32)
-
-[node name="Sheen" type="Polygon2D" parent="Enemy"]
-color = Color(0.72, 0.93, 0.66, 0.7)
-polygon = PackedVector2Array(-16, -28, -2, -34, 10, -26, -4, -18)
-
-[node name="EyeLeft" type="Polygon2D" parent="Enemy"]
-position = Vector2(-15, -6)
-color = Color(0.08, 0.12, 0.1, 1)
-polygon = PackedVector2Array(0, -7, 6, 0, 0, 7, -6, 0)
-
-[node name="EyeRight" type="Polygon2D" parent="Enemy"]
-position = Vector2(15, -6)
-color = Color(0.08, 0.12, 0.1, 1)
-polygon = PackedVector2Array(0, -7, 6, 0, 0, 7, -6, 0)
+[node name="Creature" type="Sprite2D" parent="Enemy"]
+script = ExtResource("5_creature")
+use_battle_state = true
+target_height = 100.0
 
 [node name="BattleManager" type="Node" parent="."]
 script = ExtResource("2_manager")

@@ -88,7 +88,7 @@ func _spawn(container: Node2D, world_pos: Vector2, rng: RandomNumberGenerator, p
 	enemy.set("enemy_name", String(data.get("name", "Wild Enemy")))
 	enemy.set("enemy_data", data)
 	enemy.set("persistent", false)
-	# The placeholder shape is recoloured from the species' own colour, so the
-	# wilds reads as varied without a bespoke sprite for every rolled enemy.
-	enemy.modulate = data.get("color", Color.WHITE)
+	# Each species now renders its own creature art (see CreatureView), so the
+	# spawn is left untinted: distinct creatures, not one shape recoloured.
+	enemy.modulate = Color.WHITE
 	container.add_child(enemy)
