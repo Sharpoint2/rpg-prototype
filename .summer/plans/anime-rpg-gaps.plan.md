@@ -10,12 +10,12 @@ todos:
     content: >-
       Give each of the four wilds species its own distinct creature sprite in
       the overworld and in battle.
-    status: pending
+    status: completed
   - id: village-tiles
     content: >-
       Replace the flat floor, house and tree polygons with tile and prop art,
       keeping collision unchanged.
-    status: pending
+    status: in_progress
   - id: audio
     content: >-
       Add an AudioManager autoload with overworld and battle music plus the core
