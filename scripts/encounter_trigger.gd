@@ -35,4 +35,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if persistent and GameState.defeated_encounters.has(encounter_id):
 		return
 	GameState.begin_encounter(encounter_id, enemy_name, body.global_position, global_position, enemy_data, persistent)
-	get_tree().change_scene_to_file("res://scenes/battle.tscn")
+	# Deferred: this runs inside a physics callback (body_entered), and changing
+	# the scene frees this Area2D immediately. Removing a CollisionObject2D
+	# during its own physics callback is not allowed, so hand the switch to the
+	# end of the frame instead.
+	get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
