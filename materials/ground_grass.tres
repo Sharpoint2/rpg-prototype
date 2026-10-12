@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://materials/tiled_ground.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/tile_count = Vector2(2.44140625, 1.5625)
+shader_parameter/uv_offset = Vector2(-0.87890625, -0.68359375)
