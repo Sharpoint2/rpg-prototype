@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" uid="uid://bdrxabna58j44" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_0xm2m"]
-[ext_resource type="Texture2D" path="res://sprites/tiles/path_final.png" id="2_074og"]
+[ext_resource type="Texture2D" uid="uid://ckdebut2fijgl" path="res://sprites/tiles/path_final.png" id="2_074og"]
 [ext_resource type="Texture2D" uid="uid://ct6j37uwrwyap" path="res://sprites/props/house_red.png" id="3_cegan"]
 [ext_resource type="Script" uid="uid://suadswhvxpnb" path="res://scripts/npc_interactable.gd" id="3_npc"]
 [ext_resource type="Texture2D" uid="uid://c3ch86ccnfero" path="res://sprites/props/house_blue.png" id="4_82xsv"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="4_dialogue_box"]
-[ext_resource type="Texture2D" path="res://sprites/tiles/crosspath_final.png" id="5_0odxb"]
+[ext_resource type="Texture2D" uid="uid://copuq2lqdwui4" path="res://sprites/tiles/crosspath_final.png" id="5_0odxb"]
 [ext_resource type="PackedScene" path="res://scenes/quest_villager.tscn" id="6_272bh"]
 [ext_resource type="Resource" uid="uid://bip5p85kspccn" path="res://dialogue/villagers/tomo.tres" id="6_tomo"]
 [ext_resource type="PackedScene" path="res://scenes/item_pickup.tscn" id="7_5vw27"]
@@ -19,8 +19,9 @@
 [ext_resource type="Script" uid="uid://cos57hre8oe0s" path="res://scripts/world_spawn.gd" id="11_dg77c"]
 [ext_resource type="Script" uid="uid://dop465ebic34f" path="res://scripts/wilds_spawner.gd" id="14_2cqfq"]
 [ext_resource type="PackedScene" path="res://ui/bounty_hud.tscn" id="15_yaehf"]
-[ext_resource type="Texture2D" path="res://sprites/tiles/ground_final.png" id="16_yaehf"]
+[ext_resource type="Texture2D" uid="uid://bri3fqueptd38" path="res://sprites/tiles/ground_final.png" id="16_yaehf"]
 [ext_resource type="Texture2D" uid="uid://dvvwq7vumpv1o" path="res://sprites/props/tree.png" id="17_074og"]
+[ext_resource type="Script" uid="uid://cw4iqkengngd3" path="res://scripts/world_audio.gd" id="18_worldaudio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
 size = Vector2(220, 120)
@@ -182,15 +183,12 @@ position = Vector2(-40, -250)
 
 [node name="Moonpetal1" parent="Village" unique_id=607718342 instance=ExtResource("7_5vw27")]
 position = Vector2(-420, 380)
-item_id = "moonpetal"
 
 [node name="Moonpetal2" parent="Village" unique_id=1875073434 instance=ExtResource("7_5vw27")]
 position = Vector2(430, 330)
-item_id = "moonpetal"
 
 [node name="Moonpetal3" parent="Village" unique_id=286186518 instance=ExtResource("7_5vw27")]
 position = Vector2(300, -330)
-item_id = "moonpetal"
 
 [node name="EncounterSlime" parent="Village" unique_id=669837043 instance=ExtResource("8_efxa6")]
 position = Vector2(-560, 60)
@@ -222,6 +220,9 @@ position = Vector2(150, 150)
 
 [node name="WorldSpawn" type="Node2D" parent="." unique_id=1858456671]
 script = ExtResource("11_dg77c")
+
+[node name="WorldAudio" type="Node" parent="." unique_id=510386045]
+script = ExtResource("18_worldaudio")
 
 [node name="WildsSpawner" type="Node2D" parent="." unique_id=1932038451]
 position = Vector2(1150, 250)

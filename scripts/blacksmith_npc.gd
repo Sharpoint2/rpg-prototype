@@ -17,6 +17,7 @@ func interact(player: Node) -> void:
 	if GameState.is_forge_maxed():
 		dialogue = maxed_dialogue if maxed_dialogue != null else ask_dialogue
 	elif GameState.can_forge() and GameState.forge_weapon():
+		AudioManager.play_sfx(&"forge", -2.0)
 		dialogue = forge_dialogue
 	else:
 		dialogue = ask_dialogue

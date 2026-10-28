@@ -15,27 +15,27 @@ todos:
     content: >-
       Replace the flat floor, house and tree polygons with tile and prop art,
       keeping collision unchanged.
-    status: in_progress
+    status: completed
   - id: audio
     content: >-
       Add an AudioManager autoload with overworld and battle music plus the core
       SFX.
-    status: pending
+    status: in_progress
   - id: save-load
     content: >-
       Persist GameState to a versioned user:// save that loads on boot and
       autosaves at key beats.
-    status: pending
+    status: completed
   - id: menus
     content: >-
       Add a pause overlay (resume, save, settings, quit) and a main menu with
       New Game / Continue.
-    status: pending
+    status: completed
   - id: quest-types
     content: >-
       Broaden bounties beyond hunt-N into several quest kinds with kind-specific
       progress tracking.
-    status: pending
+    status: in_progress
 ---
 # Anime RPG - gap-closing plan
 

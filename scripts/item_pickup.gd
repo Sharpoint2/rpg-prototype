@@ -32,6 +32,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if _taken or not body.is_in_group(&"player"):
 		return
 	_taken = true
+	AudioManager.play_sfx(&"pickup", -4.0)
 	GameState.collect_item(item_id, amount)
 	_pop_and_vanish()
 

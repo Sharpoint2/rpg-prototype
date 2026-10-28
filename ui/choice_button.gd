@@ -5,6 +5,10 @@ extends Button
 
 var _choice: DialogueChoice = null
 
+func _ready() -> void:
+	focus_entered.connect(func() -> void: AudioManager.play_sfx(&"move", -8.0))
+	pressed.connect(func() -> void: AudioManager.play_sfx(&"confirm", -6.0))
+
 func setup(choice: DialogueChoice, enabled: bool) -> void:
 	_choice = choice
 	text = choice.text if choice else ""

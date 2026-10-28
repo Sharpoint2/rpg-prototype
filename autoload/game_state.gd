@@ -71,6 +71,37 @@ var attack: int = 12
 var defense: int = 5
 var speed: int = 9
 
+## Return the hero and progression to a brand-new game. The save manager calls
+## this for New Game; it is also the one place that knows every starting value.
+func reset() -> void:
+	items.clear()
+	flags.clear()
+	bonds.clear()
+	defeated_encounters.clear()
+	active_bounty = {}
+	bounty_progress = 0
+	hero_name = "Kael"
+	level = 1
+	xp = 0
+	xp_to_next = 24
+	max_hp = 60
+	hp = 60
+	attack = 12
+	defense = 5
+	speed = 9
+	weapon_level = 0
+	pending_encounter = &""
+	pending_enemy_name = ""
+	pending_enemy_data = {}
+	pending_persistent = true
+	overworld_position = Vector2.ZERO
+	pending_enemy_pos = Vector2.ZERO
+	last_battle_victory = false
+	_battle_outcome = {}
+	hero_changed.emit()
+	equipment_changed.emit()
+	bounty_changed.emit()
+
 func gain_xp(amount: int) -> void:
 	if amount <= 0:
 		return

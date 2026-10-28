@@ -20,6 +20,9 @@ var _manager: BattleManager = null
 
 func _ready() -> void:
 	_actions.hide()
+	for button in [%AttackButton, %SkillButton, %FleeButton]:
+		button.focus_entered.connect(func() -> void: AudioManager.play_sfx(&"move", -8.0))
+		button.pressed.connect(func() -> void: AudioManager.play_sfx(&"confirm", -6.0))
 	%AttackButton.pressed.connect(func() -> void: _choose(&"attack"))
 	%SkillButton.pressed.connect(func() -> void: _choose(&"skill"))
 	%FleeButton.pressed.connect(func() -> void: _choose(&"flee"))

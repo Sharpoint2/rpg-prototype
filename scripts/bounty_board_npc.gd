@@ -46,6 +46,7 @@ func _pay_out() -> void:
 	# claim_bounty clears the quest and adds the XP and petals, so capture the
 	# numbers for the line before it empties.
 	var reward: Dictionary = GameState.claim_bounty()
+	AudioManager.play_sfx(&"confirm", -3.0)
 	_pay.set_line(BOARD_SPEAKER, "Bounty complete. The village pays %d XP and %d moonpetals. There is always more work." % [
 		int(reward.get("xp", 0)),
 		int(reward.get("petals", 0)),

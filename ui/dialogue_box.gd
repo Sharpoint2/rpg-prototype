@@ -48,11 +48,17 @@ func _run_typewriter() -> void:
 	_is_typing = true
 	var total: int = _text.get_total_character_count()
 	var revealed: float = 0.0
+	var blip_progress: int = 0
 	while _text.visible_characters < total and _is_typing:
 		revealed += chars_per_second * get_process_delta_time()
-		_text.visible_characters = int(revealed)
-		# per-char SFX: loop typing_sfx while revealing, stop when done -- never a
-		# one-shot per character (that is the "machine-gun" artifact).
+		var next_visible: int = int(revealed)
+		blip_progress += next_visible - _text.visible_characters
+		_text.visible_characters = next_visible
+		# Blip every few characters instead of one voice per letter, which would
+		# turn into a machine-gun rattle at this reveal speed.
+		if blip_progress >= 4:
+			blip_progress = 0
+			AudioManager.play_sfx(&"dialogue", -16.0, randf_range(0.96, 1.04))
 		await get_tree().process_frame
 	_text.visible_characters = -1    # reveal all
 	_is_typing = false
@@ -71,6 +77,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _on_choices_shown(choices: Array[DialogueChoice]) -> void:
+	if not choices.is_empty():
+		AudioManager.play_sfx(&"confirm", -8.0)
 	_continue.hide()
 	for c in _choice_panel.get_children():
 		c.queue_free()

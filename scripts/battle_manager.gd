@@ -40,6 +40,7 @@ var _enemy_drop: StringName = &""
 
 func _ready() -> void:
 	add_to_group(&"battle_manager")
+	AudioManager.play_music(&"battle")
 	hero = get_node_or_null(hero_path) as Combatant
 	enemy = get_node_or_null(enemy_path) as Combatant
 	if hero == null or enemy == null:
@@ -105,6 +106,7 @@ func _player_turn() -> void:
 			var dealt: int = _resolve_attack(hero, enemy, 1.0)
 			message.emit("%s strikes for %d!" % [hero.display_name, dealt])
 		&"skill":
+			AudioManager.play_sfx(&"skill", -2.0, randf_range(0.98, 1.02))
 			var dealt: int = _resolve_attack(hero, enemy, SKILL_MULTIPLIER)
 			message.emit("%s unleashes Moon Slash for %d!" % [hero.display_name, dealt])
 		&"flee":
@@ -130,10 +132,13 @@ func _enemy_turn() -> void:
 
 func _resolve_attack(source: Combatant, target: Combatant, multiplier: float) -> int:
 	var raw: float = float(source.attack) * multiplier - float(target.defense) * 0.5
-	return target.take_damage(maxi(2, int(round(raw))))
+	var dealt: int = target.take_damage(maxi(2, int(round(raw))))
+	AudioManager.play_hit(0.92 if source == enemy else 1.0)
+	return dealt
 
 func _victory() -> void:
 	message.emit("%s is defeated!" % enemy.display_name)
+	AudioManager.play_sfx(&"victory", -3.0)
 	await _pause(0.9)
 	GameState.hp = hero.hp
 	GameState.gain_xp(_enemy_xp)
@@ -149,6 +154,7 @@ func _victory() -> void:
 
 func _defeat() -> void:
 	message.emit("You collapse... the village healers carry you home.")
+	AudioManager.play_sfx(&"defeat", -2.0)
 	await _pause(1.2)
 	GameState.revive_after_defeat()
 	_conclude(false)
@@ -168,7 +174,9 @@ func _return_after_delay() -> void:
 	get_tree().change_scene_to_file(OVERWORLD_SCENE)
 
 func _pause(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	# process_always=false makes the battle clock stop while the pause overlay
+	# has the tree paused, so a paused fight cannot resolve behind the menu.
+	await get_tree().create_timer(seconds, false).timeout
 
 # --- Called by the HUD -------------------------------------------------------
 

@@ -13,6 +13,18 @@ extends Actor2D
 # through this group. Named, so it can be renamed in exactly one place.
 @export var player_group: StringName = &"player"
 
+var _step_timer: float = 0.0
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if can_move and velocity.length() > 20.0:
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			AudioManager.play_sfx(&"footstep", -14.0, randf_range(0.92, 1.06))
+			_step_timer = 0.36
+	else:
+		_step_timer = 0.0
+
 func _on_actor_ready() -> void:
 	add_to_group(player_group)
 
