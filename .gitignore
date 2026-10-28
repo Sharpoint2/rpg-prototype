@@ -4,3 +4,5 @@
 
 # Summer Engine local-only state
 .summer/local/
+
+.tools/

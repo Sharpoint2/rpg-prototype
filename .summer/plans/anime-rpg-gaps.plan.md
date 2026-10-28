@@ -20,7 +20,7 @@ todos:
     content: >-
       Add an AudioManager autoload with overworld and battle music plus the core
       SFX.
-    status: in_progress
+    status: completed
   - id: save-load
     content: >-
       Persist GameState to a versioned user:// save that loads on boot and
