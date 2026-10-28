@@ -1,15 +1,13 @@
 [gd_scene format=3 uid="uid://ysddnbym75i4"]
 
-[ext_resource type="Material" path="res://materials/ground_grass.tres" id="1_d13ii"]
 [ext_resource type="Script" uid="uid://bdrxabna58j44" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_0xm2m"]
-[ext_resource type="Texture2D" uid="uid://bn32oavr3h3ai" path="res://sprites/tiles/path.png" id="2_074og"]
-[ext_resource type="Material" path="res://materials/ground_path.tres" id="3_1u8w0"]
+[ext_resource type="Texture2D" path="res://sprites/tiles/path_final.png" id="2_074og"]
 [ext_resource type="Texture2D" uid="uid://ct6j37uwrwyap" path="res://sprites/props/house_red.png" id="3_cegan"]
 [ext_resource type="Script" uid="uid://suadswhvxpnb" path="res://scripts/npc_interactable.gd" id="3_npc"]
 [ext_resource type="Texture2D" uid="uid://c3ch86ccnfero" path="res://sprites/props/house_blue.png" id="4_82xsv"]
 [ext_resource type="PackedScene" path="res://ui/dialogue_box.tscn" id="4_dialogue_box"]
-[ext_resource type="Material" path="res://materials/ground_crosspath.tres" id="5_0odxb"]
+[ext_resource type="Texture2D" path="res://sprites/tiles/crosspath_final.png" id="5_0odxb"]
 [ext_resource type="PackedScene" path="res://scenes/quest_villager.tscn" id="6_272bh"]
 [ext_resource type="Resource" uid="uid://bip5p85kspccn" path="res://dialogue/villagers/tomo.tres" id="6_tomo"]
 [ext_resource type="PackedScene" path="res://scenes/item_pickup.tscn" id="7_5vw27"]
@@ -21,7 +19,7 @@
 [ext_resource type="Script" uid="uid://cos57hre8oe0s" path="res://scripts/world_spawn.gd" id="11_dg77c"]
 [ext_resource type="Script" uid="uid://dop465ebic34f" path="res://scripts/wilds_spawner.gd" id="14_2cqfq"]
 [ext_resource type="PackedScene" path="res://ui/bounty_hud.tscn" id="15_yaehf"]
-[ext_resource type="Texture2D" uid="uid://bjmraqpvlv3tw" path="res://sprites/tiles/grass.png" id="16_yaehf"]
+[ext_resource type="Texture2D" path="res://sprites/tiles/ground_final.png" id="16_yaehf"]
 [ext_resource type="Texture2D" uid="uid://dvvwq7vumpv1o" path="res://sprites/props/tree.png" id="17_074og"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_house"]
@@ -39,31 +37,19 @@ radius = 46.0
 [node name="World" type="Node2D" unique_id=654425255]
 
 [node name="Ground" type="Sprite2D" parent="." unique_id=32441375]
-texture_repeat = 3
-material = ExtResource("1_d13ii")
 position = Vector2(-900, -700)
-scale = Vector2(2.4414063, 1.5625)
 texture = ExtResource("16_yaehf")
 centered = false
-region_rect = Rect2(0, 0, 2500, 1600)
 
 [node name="Path" type="Sprite2D" parent="." unique_id=1921384779]
-texture_repeat = 3
-material = ExtResource("3_1u8w0")
 position = Vector2(-70, -600)
-scale = Vector2(0.13671875, 1.171875)
 texture = ExtResource("2_074og")
 centered = false
-region_rect = Rect2(0, 0, 140, 1200)
 
 [node name="CrossPath" type="Sprite2D" parent="." unique_id=1545822465]
-texture_repeat = 3
-material = ExtResource("5_0odxb")
 position = Vector2(-900, -50)
-scale = Vector2(2.4414063, 0.09765625)
-texture = ExtResource("2_074og")
+texture = ExtResource("5_0odxb")
 centered = false
-region_rect = Rect2(0, 0, 2500, 100)
 
 [node name="Village" type="Node2D" parent="." unique_id=1944185480]
 y_sort_enabled = true
@@ -161,7 +147,7 @@ script = ExtResource("1_player")
 shape = SubResource("CircleShape2D_player")
 
 [node name="Camera" type="Camera2D" parent="Village/Player" unique_id=258447470]
-zoom = Vector2(3, 3)
+zoom = Vector2(1.25, 1.25)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Village/Player" unique_id=2116818065]
 scale = Vector2(0.075, 0.075)
