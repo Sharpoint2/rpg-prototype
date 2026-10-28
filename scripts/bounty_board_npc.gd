@@ -22,25 +22,41 @@ func _on_actor_ready() -> void:
 	_pay = BountyDialogue.new()
 
 func interact(player: Node) -> void:
+	var expired: bool = false
+	if GameState.has_bounty() and GameState.bounty_expired:
+		GameState.clear_bounty()
+		expired = true
+	var rolled: bool = false
 	if not GameState.has_bounty():
-		_roll_bounty()
+		_roll_bounty(expired)
+		rolled = true
 	if GameState.bounty_complete():
 		_pay_out()
-	elif GameState.bounty_progress > 0:
-		dialogue = _progress
+	elif rolled:
+		dialogue = _offer
+	elif GameState.bounty_progress > 0 or GameState.bounty_kind() in ["gather", "deliver"]:
+		_show_progress()
 	else:
 		dialogue = _offer
 	super(player)
 
-func _roll_bounty() -> void:
+func _roll_bounty(expired: bool = false) -> void:
 	var bounty: Dictionary = ProcGen.roll_bounty(GameState.level)
 	GameState.set_bounty(bounty)
-	_offer.set_line(BOARD_SPEAKER, "A bounty is pinned here: %d x %s. Clear them and the village pays %d XP and %d moonpetals." % [
-		int(bounty["count"]),
-		String(bounty["species_name"]),
-		int(bounty["reward_xp"]),
-		int(bounty["reward_petals"]),
-	])
+	var text: String = ProcGen.bounty_offer_text(bounty)
+	if expired:
+		text = "That one slipped away. " + text
+	_offer.set_line(BOARD_SPEAKER, text)
+
+func _show_progress() -> void:
+	_progress.set_line(BOARD_SPEAKER, ProcGen.bounty_text(
+		GameState.active_bounty,
+		GameState.bounty_progress,
+		GameState.bounty_stage,
+		GameState.bounty_time_left(),
+		GameState.bounty_expired,
+	))
+	dialogue = _progress
 
 func _pay_out() -> void:
 	# claim_bounty clears the quest and adds the XP and petals, so capture the

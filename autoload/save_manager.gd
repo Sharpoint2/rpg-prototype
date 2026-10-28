@@ -11,7 +11,10 @@ signal game_loaded
 signal save_failed(reason: String)
 
 const SAVE_PATH: String = "user://anime_rpg_save.json"
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
+# Version 1 is still readable: its missing bounty-stage fields fall back to a
+# quiet hunt state instead of failing the whole save.
+const MIN_SUPPORTED_VERSION: int = 1
 
 var _loading: bool = false
 
@@ -54,6 +57,9 @@ func save_game() -> bool:
 		"defeated_encounters": _stringname_array_to_strings(GameState.defeated_encounters),
 		"active_bounty": _to_plain_keys(GameState.active_bounty),
 		"bounty_progress": GameState.bounty_progress,
+		"bounty_stage": GameState.bounty_stage,
+		"bounty_expired": GameState.bounty_expired,
+		"bounty_time_left": GameState.bounty_time_left(),
 		"settings": {
 			"music_db": AudioManager.music_volume_db,
 			"sfx_db": AudioManager.sfx_volume_db,
@@ -83,9 +89,9 @@ func load_game() -> bool:
 		return false
 	var data: Dictionary = parsed
 	var version: int = int(data.get("version", 0))
-	if version != SAVE_VERSION:
+	if version < MIN_SUPPORTED_VERSION or version > SAVE_VERSION:
 		# Keep the file untouched. A future migration can add its branch here.
-		var reason := "Save version %d is not supported (expected %d)" % [version, SAVE_VERSION]
+		var reason := "Save version %d is not supported (expected %d-%d)" % [version, MIN_SUPPORTED_VERSION, SAVE_VERSION]
 		push_warning("SaveManager: " + reason)
 		save_failed.emit(reason)
 		return false
@@ -98,8 +104,13 @@ func load_game() -> bool:
 	GameState.defeated_encounters.clear()
 	for id in data.get("defeated_encounters", []):
 		GameState.defeated_encounters.append(StringName(id))
-	GameState.active_bounty = _to_bounty(data.get("active_bounty", {}))
-	GameState.bounty_progress = maxi(0, int(data.get("bounty_progress", 0)))
+	GameState.load_bounty_state(
+		_to_bounty(data.get("active_bounty", {})),
+		maxi(0, int(data.get("bounty_progress", 0))),
+		maxi(0, int(data.get("bounty_stage", 0))),
+		bool(data.get("bounty_expired", false)),
+		maxf(0.0, float(data.get("bounty_time_left", 0.0))),
+	)
 	var settings: Dictionary = data.get("settings", {})
 	AudioManager.set_music_volume_db(float(settings.get("music_db", AudioManager.music_volume_db)))
 	AudioManager.set_sfx_volume_db(float(settings.get("sfx_db", AudioManager.sfx_volume_db)))
@@ -161,6 +172,20 @@ func _to_bounty(source: Variant) -> Dictionary:
 		out[String(key)] = source[key]
 	if out.has("species"):
 		out["species"] = StringName(out["species"])
+	if out.has("item"):
+		out["item"] = StringName(out["item"])
+	if out.has("target"):
+		out["target"] = StringName(out["target"])
+	if out.has("method"):
+		out["method"] = StringName(out["method"])
+	var stages: Variant = out.get("stages", [])
+	if stages is Array:
+		for stage in stages:
+			if stage is Dictionary:
+				if stage.has("species"):
+					stage["species"] = StringName(stage["species"])
+				if stage.has("method"):
+					stage["method"] = StringName(stage["method"])
 	return out
 
 func _stringname_array_to_strings(source: Array[StringName]) -> Array:

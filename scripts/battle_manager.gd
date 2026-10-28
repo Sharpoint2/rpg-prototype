@@ -35,6 +35,9 @@ var enemy: Combatant
 
 var _finished: bool = false
 var _enemy_xp: int = 14
+## The action the hero used on the turn that ended the fight, so a bounty that
+## asks for a specific finishing move can verify it.
+var _last_player_action: StringName = &""
 ## Item the enemy leaves behind on a win, if any. Empty = no drop.
 var _enemy_drop: StringName = &""
 
@@ -101,6 +104,7 @@ func _player_turn() -> void:
 	message.emit("Your turn - choose an action.")
 	player_turn_ready.emit()
 	var action = await player_action
+	_last_player_action = StringName(action)
 	match action:
 		&"attack":
 			var dealt: int = _resolve_attack(hero, enemy, 1.0)
@@ -165,7 +169,7 @@ func _conclude(victory: bool) -> void:
 	if _finished:
 		return
 	_finished = true
-	GameState.finish_battle(victory)
+	GameState.finish_battle(victory, _last_player_action if victory else &"")
 	battle_over.emit(victory)
 	_return_after_delay()
 

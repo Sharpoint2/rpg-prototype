@@ -15,6 +15,16 @@ signal item_collected(item_id: StringName, count: int)
 ## A story flag flipped.
 signal flag_changed(flag: StringName, value: bool)
 
+var _bounty_timer: Timer
+
+func _ready() -> void:
+	_bounty_timer = Timer.new()
+	_bounty_timer.one_shot = true
+	_bounty_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_bounty_timer.timeout.connect(_on_bounty_timeout)
+	add_child(_bounty_timer)
+	item_collected.connect(_on_item_collected)
+
 ## Item id -> how many the player is carrying.
 var items: Dictionary = {}
 ## Story flag id -> bool.
@@ -80,6 +90,10 @@ func reset() -> void:
 	defeated_encounters.clear()
 	active_bounty = {}
 	bounty_progress = 0
+	bounty_stage = 0
+	bounty_expired = false
+	if _bounty_timer != null:
+		_bounty_timer.stop()
 	hero_name = "Kael"
 	level = 1
 	xp = 0
@@ -214,7 +228,7 @@ var _battle_outcome: Dictionary = {}
 ## True after a won fight, until the next one ends. Read by the battle HUD.
 var last_battle_victory: bool = false
 
-func finish_battle(victory: bool) -> void:
+func finish_battle(victory: bool, method: StringName = &"") -> void:
 	last_battle_victory = victory
 	_battle_outcome = {"victory": victory, "enemy": pending_enemy_name}
 	if victory:
@@ -226,7 +240,7 @@ func finish_battle(victory: bool) -> void:
 		# Count the kill toward the board's bounty, if it matches.
 		var species: StringName = pending_enemy_data.get("species", &"")
 		if species != &"":
-			record_kill(species)
+			record_kill(species, method)
 	pending_encounter = &""
 	pending_enemy_name = ""
 	pending_enemy_data = {}
@@ -250,31 +264,110 @@ signal bounty_changed()
 
 var active_bounty: Dictionary = {}
 var bounty_progress: int = 0
+var bounty_stage: int = 0
+var bounty_expired: bool = false
 
 func has_bounty() -> bool:
 	return not active_bounty.is_empty()
 
+func bounty_kind() -> String:
+	return ProcGen.kind(active_bounty)
+
 func set_bounty(bounty: Dictionary) -> void:
 	active_bounty = bounty
 	bounty_progress = 0
+	bounty_stage = 0
+	bounty_expired = false
+	if _bounty_timer != null:
+		_bounty_timer.stop()
+	if bounty_kind() == "gather":
+		_refresh_gather_progress()
+	if bounty_kind() == "timed" and _bounty_timer != null:
+		_bounty_timer.start(float(bounty.get("time_limit", 120.0)))
 	bounty_changed.emit()
 
 func clear_bounty() -> void:
 	active_bounty = {}
 	bounty_progress = 0
+	bounty_stage = 0
+	bounty_expired = false
+	if _bounty_timer != null:
+		_bounty_timer.stop()
 	bounty_changed.emit()
 
 func bounty_complete() -> bool:
-	return has_bounty() and bounty_progress >= int(active_bounty.get("count", 0))
+	if not has_bounty() or bounty_expired:
+		return false
+	match bounty_kind():
+		"gather":
+			var item: StringName = StringName(active_bounty.get("item", &"moonpetal"))
+			return item_count(item) >= int(active_bounty.get("count", 0))
+		"deliver":
+			return bounty_progress >= int(active_bounty.get("count", 0))
+		"chain":
+			var stages: Array = active_bounty.get("stages", [])
+			return bounty_stage >= stages.size()
+		_:
+			return bounty_progress >= int(active_bounty.get("count", 0))
 
 ## Count one kill toward the active bounty. Returns true if it counted.
-func record_kill(species: StringName) -> bool:
-	if not has_bounty() or bounty_complete():
+func record_kill(species: StringName, method: StringName = &"") -> bool:
+	if not has_bounty() or bounty_complete() or bounty_expired:
 		return false
-	var target: StringName = active_bounty.get("species", &"")
+	if bounty_kind() == "chain":
+		return _record_chain_kill(species, method)
+	if bounty_kind() not in ["hunt", "special", "timed"]:
+		return false
+	var target: StringName = StringName(active_bounty.get("species", &""))
 	if target != species:
 		return false
+	if bounty_kind() == "special" and method != StringName(active_bounty.get("method", &"skill")):
+		return false
 	bounty_progress += 1
+	if bounty_kind() == "timed" and bounty_complete() and _bounty_timer != null:
+		_bounty_timer.stop()
+	bounty_changed.emit()
+	return true
+
+func _record_chain_kill(species: StringName, method: StringName) -> bool:
+	var stages: Array = active_bounty.get("stages", [])
+	if bounty_stage < 0 or bounty_stage >= stages.size() or not (stages[bounty_stage] is Dictionary):
+		return false
+	var stage: Dictionary = stages[bounty_stage]
+	var target: StringName = StringName(stage.get("species", &""))
+	if target != species:
+		return false
+	if String(stage.get("kind", "hunt")) == "special" and method != StringName(stage.get("method", &"skill")):
+		return false
+	bounty_progress += 1
+	if bounty_progress >= int(stage.get("count", 0)):
+		bounty_stage += 1
+		bounty_progress = 0
+		if bounty_stage < stages.size():
+			var next: Dictionary = stages[bounty_stage]
+			active_bounty["species"] = next.get("species", &"")
+			active_bounty["species_name"] = next.get("species_name", "")
+			active_bounty["count"] = int(next.get("count", 0))
+			active_bounty["method"] = next.get("method", &"")
+		else:
+			active_bounty["count"] = 0
+	bounty_changed.emit()
+	return true
+
+## Hand the required item to the named villager. Returns true only when the
+## delivery actually happened, so an NPC can swap in its own thank-you line.
+func try_deliver_bounty(speaker_id: StringName) -> bool:
+	if not has_bounty() or bounty_complete() or bounty_expired or bounty_kind() != "deliver":
+		return false
+	if StringName(active_bounty.get("target", &"")) != speaker_id:
+		return false
+	var item: StringName = StringName(active_bounty.get("item", &"moonpetal"))
+	var needed: int = int(active_bounty.get("count", 0))
+	if needed <= 0 or item_count(item) < needed:
+		return false
+	if not spend_item(item, needed):
+		return false
+	bounty_progress = needed
 	bounty_changed.emit()
 	return true
 
@@ -283,12 +376,59 @@ func record_kill(species: StringName) -> bool:
 func claim_bounty() -> Dictionary:
 	if not bounty_complete():
 		return {}
+	var kind: String = bounty_kind()
+	var item: StringName = StringName(active_bounty.get("item", &"moonpetal"))
+	var required: int = int(active_bounty.get("count", 0))
 	var reward: Dictionary = {
 		"xp": int(active_bounty.get("reward_xp", 0)),
 		"petals": int(active_bounty.get("reward_petals", 0)),
 	}
+	# A gather bounty is turned in, so its stock leaves the bag. A delivery was
+	# already spent in the villager's hands.
+	if kind == "gather" and required > 0:
+		spend_item(item, required)
 	gain_xp(int(reward["xp"]))
 	if int(reward["petals"]) > 0:
 		collect_item(&"moonpetal", int(reward["petals"]))
 	clear_bounty()
 	return reward
+
+func bounty_time_left() -> float:
+	if not has_bounty() or bounty_kind() != "timed" or bounty_expired or _bounty_timer == null:
+		return 0.0
+	return _bounty_timer.time_left
+
+func _refresh_gather_progress() -> void:
+	var item: StringName = StringName(active_bounty.get("item", &"moonpetal"))
+	bounty_progress = mini(item_count(item), int(active_bounty.get("count", 0)))
+
+func _on_item_collected(item_id: StringName, _count: int) -> void:
+	if not has_bounty() or bounty_expired or bounty_kind() != "gather":
+		return
+	var wanted: StringName = StringName(active_bounty.get("item", &"moonpetal"))
+	if item_id != wanted:
+		return
+	var before: int = bounty_progress
+	_refresh_gather_progress()
+	if bounty_progress != before:
+		bounty_changed.emit()
+
+func _on_bounty_timeout() -> void:
+	if not has_bounty() or bounty_kind() != "timed" or bounty_complete():
+		return
+	bounty_expired = true
+	AudioManager.play_sfx(&"error", -8.0)
+	bounty_changed.emit()
+
+## Restore a saved bounty without resetting its stage or clock. Used by the save
+## manager, which knows the remaining seconds from the file.
+func load_bounty_state(bounty: Dictionary, progress: int, stage: int, expired: bool, time_left: float) -> void:
+	active_bounty = bounty
+	bounty_progress = maxi(0, progress)
+	bounty_stage = maxi(0, stage)
+	bounty_expired = expired
+	if _bounty_timer != null:
+		_bounty_timer.stop()
+	if not bounty.is_empty() and bounty_kind() == "timed" and not expired and time_left > 0.0:
+		_bounty_timer.start(time_left)
+	bounty_changed.emit()

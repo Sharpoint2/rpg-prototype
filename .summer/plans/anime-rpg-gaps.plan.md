@@ -35,7 +35,7 @@ todos:
     content: >-
       Broaden bounties beyond hunt-N into several quest kinds with kind-specific
       progress tracking.
-    status: in_progress
+    status: completed
 ---
 # Anime RPG - gap-closing plan
 

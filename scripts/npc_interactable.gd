@@ -43,8 +43,23 @@ func _on_body_exited(body: Node2D) -> void:
 	if body.is_in_group(&"player"):
 		_player_in_range = false
 
+func is_player_in_range() -> bool:
+	if _player_in_range:
+		return true
+	# A teleport or a scene reload can move the player into the area without the
+	# body_entered signal firing, so fall back to the area's live overlap list.
+	if _interaction_area != null:
+		for body in _interaction_area.get_overlapping_bodies():
+			if body.is_in_group(&"player"):
+				return true
+	return false
+
+## Talk without an input event. Useful for a UI prompt or a scripted exchange.
+func interact_now() -> void:
+	interact(get_tree().get_first_node_in_group(&"player"))
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not _player_in_range:
+	if not is_player_in_range():
 		return
 	if event.is_action_pressed(&"interact"):
 		interact(null)
@@ -53,10 +68,17 @@ func _unhandled_input(event: InputEvent) -> void:
 # The one thing an NPC does: hand its resource to the shared runtime.
 func interact(_player: Node) -> void:
 	var manager: Node = get_node_or_null(DIALOGUE_MANAGER_PATH)
-	if dialogue == null or manager == null or manager.is_running:
+	if manager == null or manager.is_running:
 		return
 	_face_the_player()
-	manager.start(dialogue, self)
+	var line: DialogueResource = dialogue
+	if GameState.try_deliver_bounty(speaker_id):
+		var delivery := BountyDialogue.new()
+		delivery.set_line(speaker_id, "You hand over the moonpetals. Word will reach the board.")
+		line = delivery
+	if line == null:
+		return
+	manager.start(line, self)
 
 func _face_the_player() -> void:
 	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
