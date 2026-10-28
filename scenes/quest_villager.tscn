@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/quest_npc.gd" id="1_npc"]
-[ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://library/characters/painted-characters/old_man/old_man_frames.tres" id="2_frames"]
 [ext_resource type="Resource" path="res://dialogue/quests/elder_ask.tres" id="3_ask"]
 [ext_resource type="Resource" path="res://dialogue/quests/elder_thanks.tres" id="4_thanks"]
 
@@ -29,8 +29,7 @@ shape = SubResource("CircleShape2D_body")
 shape = SubResource("CircleShape2D_talk")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-modulate = Color(1, 0.95, 0.75, 1)
-scale = Vector2(0.075, 0.075)
+scale = Vector2(0.215, 0.215)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle_down"
-offset = Vector2(0, -24)
+offset = Vector2(0, -8)
