@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bdrxabna58j44" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="SpriteFrames" path="res://sprites/player_frames.tres" id="2_0xm2m"]
 [ext_resource type="Texture2D" uid="uid://ckdebut2fijgl" path="res://sprites/tiles/path_final.png" id="2_074og"]
-[ext_resource type="SpriteFrames" path="res://library/characters/painted-characters/hero_m/hero_m_frames.tres" id="2_tomo"]
+[ext_resource type="SpriteFrames" uid="uid://dilu0bh1u8n5n" path="res://library/characters/painted-characters/hero_m/hero_m_frames.tres" id="2_tomo"]
 [ext_resource type="Texture2D" uid="uid://ct6j37uwrwyap" path="res://sprites/props/house_red.png" id="3_cegan"]
 [ext_resource type="Script" uid="uid://suadswhvxpnb" path="res://scripts/npc_interactable.gd" id="3_npc"]
 [ext_resource type="Texture2D" uid="uid://c3ch86ccnfero" path="res://sprites/props/house_blue.png" id="4_82xsv"]

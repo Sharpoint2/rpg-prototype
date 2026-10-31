@@ -1,20 +1,16 @@
-[gd_resource type="Theme" load_steps=6 format=3]
+[gd_resource type="Theme" format=3 uid="uid://1ijttgkirgd2"]
 
-[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
-bg_color = Color(0.14, 0.3, 0.27, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.93, 0.83, 0.62, 0.9)
+[sub_resource type="StyleBoxFlat" id="ButtonFocus"]
+bg_color = Color(0.22, 0.45, 0.38, 0.35)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.91, 0.66, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonHover"]
 bg_color = Color(0.22, 0.45, 0.38, 1)
@@ -28,6 +24,22 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="ButtonNormal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14, 0.3, 0.27, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.93, 0.83, 0.62, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [sub_resource type="StyleBoxFlat" id="ButtonPressed"]
 bg_color = Color(0.09, 0.2, 0.19, 1)
 border_width_left = 2
@@ -35,18 +47,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 0.92, 0.72, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="ButtonFocus"]
-bg_color = Color(0.22, 0.45, 0.38, 0.35)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.91, 0.66, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -67,13 +67,12 @@ corner_radius_bottom_left = 16
 [resource]
 default_font_size = 20
 Button/colors/font_color = Color(0.96, 0.9, 0.77, 1)
+Button/colors/font_disabled_color = Color(0.6, 0.62, 0.58, 0.8)
 Button/colors/font_hover_color = Color(1, 0.97, 0.88, 1)
 Button/colors/font_pressed_color = Color(1, 0.96, 0.82, 1)
-Button/colors/font_disabled_color = Color(0.6, 0.62, 0.58, 0.8)
-Button/styles/normal = SubResource("ButtonNormal")
-Button/styles/hover = SubResource("ButtonHover")
-Button/styles/pressed = SubResource("ButtonPressed")
 Button/styles/focus = SubResource("ButtonFocus")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/pressed = SubResource("ButtonPressed")
 Label/colors/font_color = Color(0.96, 0.9, 0.77, 1)
 PanelContainer/styles/panel = SubResource("Panel")
-
