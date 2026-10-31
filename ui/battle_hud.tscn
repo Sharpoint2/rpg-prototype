@@ -1,6 +1,22 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/battle_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skills"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.09, 0.09, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.66, 0.45)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="BattleHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -37,9 +53,12 @@ show_percentage = false
 [node name="Message" type="Label" parent="Root"]
 unique_name_in_owner = true
 offset_left = 120.0
-offset_top = 300.0
+offset_top = 150.0
 offset_right = 1032.0
-offset_bottom = 344.0
+offset_bottom = 192.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.65)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
@@ -47,7 +66,7 @@ horizontal_alignment = 1
 offset_left = 60.0
 offset_top = 520.0
 offset_right = 480.0
-offset_bottom = 600.0
+offset_bottom = 628.0
 theme_override_constants/separation = 6
 
 [node name="HeroName" type="Label" parent="Root/HeroPanel"]
@@ -61,6 +80,33 @@ custom_minimum_size = Vector2(0, 24)
 max_value = 60.0
 value = 60.0
 show_percentage = false
+
+[node name="MpLabel" type="Label" parent="Root/HeroPanel"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 15
+text = "MP 18 / 18"
+
+[node name="HeroMpBar" type="ProgressBar" parent="Root/HeroPanel"]
+unique_name_in_owner = true
+modulate = Color(0.7, 0.86, 1, 1)
+custom_minimum_size = Vector2(0, 12)
+max_value = 18.0
+value = 18.0
+show_percentage = false
+
+[node name="SkillPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+offset_left = 742.0
+offset_top = 292.0
+offset_right = 1092.0
+offset_bottom = 508.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_skills")
+
+[node name="SkillRows" type="VBoxContainer" parent="Root/SkillPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="ActionPanel" type="HBoxContainer" parent="Root"]
 unique_name_in_owner = true
@@ -80,7 +126,7 @@ text = "Attack"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 48)
 focus_mode = 2
-text = "Moon Slash"
+text = "Skills"
 
 [node name="FleeButton" type="Button" parent="Root/ActionPanel"]
 unique_name_in_owner = true

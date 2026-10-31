@@ -77,6 +77,10 @@ var xp: int = 0
 var xp_to_next: int = 24
 var max_hp: int = 60
 var hp: int = 60
+## Battle mana. It is a per-fight resource: every battle starts full and it is
+## never saved, so adding skills needs no save migration.
+var max_mp: int = 18
+var mp: int = 18
 var attack: int = 12
 var defense: int = 5
 var speed: int = 9
@@ -100,6 +104,8 @@ func reset() -> void:
 	xp_to_next = 24
 	max_hp = 60
 	hp = 60
+	max_mp = mp_cap_for_level(1)
+	mp = max_mp
 	attack = 12
 	defense = 5
 	speed = 9
@@ -129,7 +135,34 @@ func gain_xp(amount: int) -> void:
 		speed += 1
 		xp_to_next = int(round(xp_to_next * 1.4))
 		hp = max_hp
+		max_mp = mp_cap_for_level()
+		mp = max_mp
 	hero_changed.emit()
+
+# --- Skills and MP ------------------------------------------------------------
+# MP refills at the start of every fight, so skills are a tactical choice inside
+# a battle rather than another number to manage on the map.
+
+func mp_cap_for_level(at_level: int = 0) -> int:
+	var lv: int = level if at_level <= 0 else at_level
+	return 12 + 6 * lv
+
+func refill_mp() -> void:
+	max_mp = mp_cap_for_level()
+	mp = max_mp
+	hero_changed.emit()
+
+func spend_mp(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if mp < amount:
+		return false
+	mp -= amount
+	hero_changed.emit()
+	return true
+
+func unlocked_skills() -> Array[StringName]:
+	return SkillCatalog.for_level(level)
 
 func revive_after_defeat() -> void:
 	hp = max_hp

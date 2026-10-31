@@ -25,7 +25,7 @@ todos:
     content: >-
       Turn the single Moon Slash action into a level-gated skill list with MP
       and a real skill menu in battle.
-    status: pending
+    status: completed
 ---
 # Anime RPG - next pass
 

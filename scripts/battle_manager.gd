@@ -40,10 +40,14 @@ var _enemy_xp: int = 14
 var _last_player_action: StringName = &""
 ## Item the enemy leaves behind on a win, if any. Empty = no drop.
 var _enemy_drop: StringName = &""
+## Skill picked in the HUD for the action being submitted right now.
+var _requested_skill: StringName = &""
 
 func _ready() -> void:
 	add_to_group(&"battle_manager")
 	AudioManager.play_music(&"battle")
+	# MP is a per-fight resource: every battle opens with a full pool.
+	GameState.refill_mp()
 	hero = get_node_or_null(hero_path) as Combatant
 	enemy = get_node_or_null(enemy_path) as Combatant
 	if hero == null or enemy == null:
@@ -104,15 +108,15 @@ func _player_turn() -> void:
 	message.emit("Your turn - choose an action.")
 	player_turn_ready.emit()
 	var action = await player_action
+	var skill_id: StringName = _requested_skill
+	_requested_skill = &""
 	_last_player_action = StringName(action)
 	match action:
 		&"attack":
 			var dealt: int = _resolve_attack(hero, enemy, 1.0)
 			message.emit("%s strikes for %d!" % [hero.display_name, dealt])
 		&"skill":
-			AudioManager.play_sfx(&"skill", -2.0, randf_range(0.98, 1.02))
-			var dealt: int = _resolve_attack(hero, enemy, SKILL_MULTIPLIER)
-			message.emit("%s unleashes Moon Slash for %d!" % [hero.display_name, dealt])
+			_cast_skill(skill_id)
 		&"flee":
 			if randf() < FLEE_CHANCE:
 				message.emit("You slip away into the tall grass...")
@@ -124,6 +128,31 @@ func _player_turn() -> void:
 	await _pause(0.9)
 	if not enemy.is_alive():
 		await _victory()
+
+## Resolve one catalog skill. Damage goes through the same formula as a normal
+## attack so the balance of combat stays in one place; healing tops up the
+## combatant and mirrors the new HP back into GameState.
+func _cast_skill(skill_id: StringName) -> void:
+	var skill: Dictionary = SkillCatalog.get_skill(skill_id)
+	if skill.is_empty() or not SkillCatalog.is_unlocked(skill_id, GameState.level):
+		skill = SkillCatalog.get_skill(&"moon_slash")
+	if not GameState.spend_mp(int(skill.get("mp", 0))):
+		message.emit("Not enough MP for %s." % skill.get("name", "that skill"))
+		return
+	AudioManager.play_sfx(&"skill", -2.0, randf_range(0.98, 1.02))
+	if String(skill.get("kind", "damage")) == "heal":
+		var before: int = hero.hp
+		var healed: int = int(round(float(hero.max_hp) * float(skill.get("ratio", 0.35))))
+		hero.set_hp(mini(hero.max_hp, hero.hp + healed))
+		GameState.hp = hero.hp
+		message.emit("%s casts %s and recovers %d HP!" % [
+			hero.display_name, skill.get("name", "a spell"), hero.hp - before,
+		])
+	else:
+		var dealt: int = _resolve_attack(hero, enemy, float(skill.get("multiplier", SKILL_MULTIPLIER)))
+		message.emit("%s unleashes %s for %d!" % [
+			hero.display_name, skill.get("name", "a skill"), dealt,
+		])
 
 func _enemy_turn() -> void:
 	message.emit("%s attacks!" % enemy.display_name)
@@ -184,7 +213,8 @@ func _pause(seconds: float) -> void:
 
 # --- Called by the HUD -------------------------------------------------------
 
-func submit_action(action: StringName) -> void:
+func submit_action(action: StringName, skill_id: StringName = &"") -> void:
 	if _finished:
 		return
+	_requested_skill = skill_id
 	player_action.emit(action)
