@@ -16,7 +16,7 @@ todos:
     content: >-
       Give Mira, Tomo, the Elder and the smith front-facing portraits in the
       dialogue box.
-    status: pending
+    status: completed
   - id: menu-backdrop
     content: >-
       Put the village behind the main menu instead of the flat gradient.

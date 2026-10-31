@@ -1,9 +1,13 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://dialogue/speaker_data.gd" id="1_sd"]
+[ext_resource type="Texture2D" path="res://sprites/ui/portraits/tomo.png" id="2_portrait"]
 
 [resource]
 script = ExtResource("1_sd")
 id = &"tomo"
 display_name = "Tomo"
 name_color = Color(0.68, 0.85, 1, 1)
+portraits = {
+&"neutral": ExtResource("2_portrait")
+}
