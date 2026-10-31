@@ -11,7 +11,7 @@ todos:
     content: >-
       Replace the bounty board's recolored hero sprite with a real wooden
       noticeboard prop.
-    status: pending
+    status: completed
   - id: dialogue-portraits
     content: >-
       Give Mira, Tomo, the Elder and the smith front-facing portraits in the
