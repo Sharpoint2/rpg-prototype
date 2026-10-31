@@ -20,7 +20,7 @@ todos:
   - id: menu-backdrop
     content: >-
       Put the village behind the main menu instead of the flat gradient.
-    status: pending
+    status: completed
   - id: hero-skills
     content: >-
       Turn the single Moon Slash action into a level-gated skill list with MP
